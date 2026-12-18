@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>新澳门极速彩票 · VIP 国际专业版</title>
+  <style>
+    :root {
+      --bg: #070b14; --surface: #111827; --surface-2: #182235;
+      --border: rgba(255, 255, 255, 0.08); --border-gold: rgba(245, 158, 11, 0.35);
+      --gold: #f59e0b; --gold-light: #fcd34d;
+      --gold-grad: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      --text: #f8fafc; --muted: #94a3b8;
+      --red-ball: radial-gradient(circle at 32% 28%, #ff7b7b, #dc2626 60%, #7f1d1d);
+      --blue-ball: radial-gradient(circle at 32% 28%, #7dd3fc, #2563eb 60%, #1e3a8a);
+      --green-ball: radial-gradient(circle at 32% 28%, #6ee7b7, #16a34a 60%, #14532d);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* 登录页 */
+    #authView { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 80% 10%, rgba(245,158,11,0.12), transparent 45%), radial-gradient(circle at 15% 85%, rgba(37,99,235,0.12), transparent 45%), #070b14; padding: 20px; }
+    .auth-card { width: 100%; max-width: 410px; background: rgba(17,24,39,0.85); backdrop-filter: blur(20px); border: 1px solid var(--border-gold); border-radius: 18px; padding: 32px 26px; box-shadow: 0 25px 60px rgba(0,0,0,0.7); }
+    .auth-brand { text-align: center; margin-bottom: 24px; }
+    .auth-logo { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 16px; background: var(--gold-grad); color: #070b14; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; }
+    .auth-brand h1 { font-size: 22px; font-weight: 800; }
+    .auth-brand p { font-size: 11px; color: var(--gold-light); letter-spacing: 2px; margin-top: 4px; opacity: 0.85; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: rgba(7,11,20,0.8); border-radius: 10px; padding: 4px; margin-bottom: 20px; border: 1px solid var(--border); }
+    .auth-tab { border: none; background: transparent; color: var(--muted); padding: 9px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .auth-tab.active { background: var(--gold-grad); color: #070b14; }
+    .input-group { margin-bottom: 14px; }
+    .input-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .input-group input, .input-group select { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: #0b1120; color: #fff; font-size: 14px; outline: none; }
+    .input-group input:focus { border-color: var(--gold); }
+    .auth-submit { width: 100%; padding: 12px; border: none; border-radius: 9px; background: var(--gold-grad); color: #070b14; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 6px; }
+    .demo-divider { display: flex; align-items: center; gap: 10px; margin: 20px 0 12px; font-size: 11px; color: var(--muted); }
+    .demo-divider::before, .demo-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .demo-btn { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); color: #e2e8f0; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .demo-btn:hover { border-color: var(--gold); color: var(--gold-light); }
+
+    /* 主大厅 */
+    #appView { display: none; padding-bottom: 110px; }
+    .ticker { background: #0b1120; border-bottom: 1px solid var(--border); padding: 6px 16px; font-size: 12px; color: var(--gold-light); display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; }
+    .ticker-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; flex-shrink: 0; }
+    header { background: rgba(17,24,39,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 16px; position: sticky; top: 0; z-index: 50; }
+    .header-inner { max-width: 1240px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 34px; height: 34px; border-radius: 9px; background: var(--gold-grad); color: #070b14; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 17px; }
+    .brand h1 { font-size: 16px; font-weight: 800; }
+    .brand span { font-size: 10px; background: rgba(245,158,11,0.15); color: var(--gold-light); border: 1px solid var(--border-gold); padding: 1px 6px; border-radius: 4px; margin-left: 4px; }
+    .user-panel { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .wallet-pill { display: flex; align-items: center; gap: 8px; background: #0b1120; border: 1px solid var(--border-gold); padding: 5px 12px; border-radius: 999px; font-size: 12px; }
+    .vip-tag { background: var(--gold-grad); color: #070b14; font-size: 10px; padding: 1px 6px; border-radius: 4px; font-weight: 900; }
+    .wallet-pill strong { color: var(--gold-light); font-size: 14px; font-family: "Courier New", monospace; }
+    .btn { border: none; border-radius: 7px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+    .btn-gold { background: var(--gold-grad); color: #070b14; }
+    .btn-wallet { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .btn-bind { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; }
+    .btn-live { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-dark { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    .container { max-width: 1240px; margin: 16px auto; padding: 0 14px; display: grid; grid-template-columns: 1fr 340px; gap: 16px; }
+    @media (max-width: 960px) { .container { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+    .draw-banner { grid-column: 1 / -1; background: linear-gradient(135deg, #111827 0%, #172033 100%); border: 1px solid var(--border-gold); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .issue-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .meta-label { font-size: 11px; color: var(--muted); }
+    .issue-num { font-size: 20px; font-weight: 900; margin-top: 2px; display: flex; align-items: center; gap: 8px; }
+    .status-pill { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .status-open { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
+    .status-closed { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+    .countdown-box { background: #070b14; border: 1px solid rgba(245,158,11,0.3); padding: 6px 14px; border-radius: 10px; font-family: "Courier New", monospace; font-size: 24px; font-weight: 900; color: var(--gold-light); letter-spacing: 2px; }
+
+    .balls-wrap { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .ball-item { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .ball { width: 38px; height: 38px; border-radius: 50%; color: #fff; font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.35); }
+    .ball-sm { width: 30px; height: 30px; font-size: 12px; }
+    .ball-lg { width: 42px; height: 42px; font-size: 16px; }
+    .ball.red { background: var(--red-ball); } .ball.blue { background: var(--blue-ball); } .ball.green { background: var(--green-ball); }
+    .ball-zodiac { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .plus-sign { font-size: 16px; font-weight: 900; color: var(--gold); padding-bottom: 14px; }
+
+    .tabs { display: flex; background: #0b1120; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .tab-btn { padding: 14px 20px; border: none; background: transparent; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+    .tab-btn.active { color: var(--gold-light); border-bottom-color: var(--gold); background: rgba(245,158,11,0.06); }
+    .quick-bar { padding: 10px 14px; background: rgba(11,17,32,0.6); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .quick-chip { padding: 5px 11px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 12px; font-weight: 600; }
+    .bet-area { padding: 14px; }
+    .num-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    @media (max-width: 640px) { .num-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; } }
+    .option-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 4px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+    .option-card.selected { border-color: var(--gold); background: linear-gradient(180deg, rgba(245,158,11,0.22) 0%, rgba(245,158,11,0.08) 100%); box-shadow: 0 0 14px rgba(245,158,11,0.25); }
+    .option-odds { font-size: 11px; color: var(--gold-light); font-weight: 800; font-family: "Courier New", monospace; }
+    .sides-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 640px) { .sides-grid { grid-template-columns: repeat(2, 1fr); } }
+    .side-card { padding: 16px 14px; flex-direction: row; justify-content: space-between; }
+    .side-title { font-weight: 800; font-size: 15px; }
+    .zodiac-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 640px) { .zodiac-grid { grid-template-columns: repeat(2, 1fr); } }
+    .zodiac-nums { font-size: 11px; color: var(--muted); }
+
+    .side-tabs { display: flex; background: #0b1120; border-bottom: 1px solid var(--border); }
+    .side-tab { flex: 1; padding: 12px; text-align: center; font-size: 13px; font-weight: 700; cursor: pointer; background: transparent; color: var(--muted); border: none; border-bottom: 2px solid transparent; }
+    .side-tab.active { color: var(--gold-light); border-bottom-color: var(--gold); background: rgba(245,158,11,0.05); }
+    .list-box { max-height: 540px; overflow-y: auto; padding: 12px; }
+    .record-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 12px; }
+    .record-top { display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--muted); }
+    .record-main { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .tag-win { color: #4ade80; font-weight: 800; } .tag-lose { color: #f87171; font-weight: 700; } .tag-pending { color: var(--gold-light); font-weight: 700; }
+
+    /* 底部筹码栏 */
+    .bet-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(11,17,32,0.96); backdrop-filter: blur(16px); border-top: 1px solid var(--border-gold); padding: 10px 16px; z-index: 60; }
+    .bet-bar-inner { max-width: 1240px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .chips-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .amount-input { width: 82px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border-gold); background: #070b14; color: var(--gold-light); font-weight: 800; font-size: 14px; text-align: center; }
+    .chip { width: 38px; height: 38px; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.65); color: #fff; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
+    .chip-10 { background: #3b82f6; } .chip-50 { background: #10b981; } .chip-100 { background: #ef4444; } .chip-500 { background: #8b5cf6; } .chip-1000 { background: #d97706; }
+    .chip.active { transform: translateY(-3px) scale(1.08); box-shadow: 0 0 12px var(--gold); border-color: #fff; }
+    .bet-actions { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+    .summary-stats { text-align: right; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .summary-stats strong { color: var(--gold-light); font-size: 14px; }
+    .btn-submit-bet { padding: 10px 22px; border-radius: 9px; border: none; background: var(--gold-grad); color: #070b14; font-size: 14px; font-weight: 900; cursor: pointer; }
+    @media (max-width: 640px) { .bet-bar { padding: 8px 12px; } .chip { width: 32px; height: 32px; font-size: 10px; } .bet-actions { width: 100%; justify-content: space-between; } .summary-stats { text-align: left; } }
+
+    /* 弹窗 */
+    .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.82); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 12px; }
+    .modal-mask.show { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border-gold); border-radius: 16px; width: 100%; max-width: 560px; max-height: 94vh; overflow-y: auto; }
+    .modal-live { max-width: 740px; }
+    .modal-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+    .modal-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .wallet-tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: #0b1120; border-radius: 10px; padding: 4px; border: 1px solid var(--border); gap: 2px; }
+    .wallet-tab { border: none; background: transparent; color: var(--muted); padding: 8px 4px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .wallet-tab.active { background: var(--gold-grad); color: #070b14; }
+    .channel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .channel-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 6px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 700; }
+    .channel-card.active { border-color: var(--gold); color: var(--gold-light); background: rgba(245,158,11,0.12); }
+    .addr-box { background: #070b14; border: 1px dashed var(--border-gold); border-radius: 10px; padding: 12px; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .qr-mock { width: 68px; height: 68px; background: #fff; border-radius: 6px; padding: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .addr-text { font-family: "Courier New", monospace; font-size: 12px; color: var(--gold-light); word-break: break-all; margin: 4px 0 8px; }
+    .quick-amts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .quick-amt-btn { padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tx-row { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 8px; font-size: 12px; }
+    .tx-top { display: flex; justify-content: space-between; margin-bottom: 4px; color: var(--muted); }
+    .tx-mid { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+
+    /* 3D 摇奖机 */
+    .live-stage { position: relative; background: radial-gradient(circle at 50% 30%, #1e293b 0%, #070b14 85%); border: 1px solid var(--border-gold); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .live-top-bar { display: flex; justify-content: space-between; align-items: center; }
+    .live-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(220,38,38,0.88); color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .machine-wrap { display: flex; flex-direction: column; align-items: center; }
+    .machine-chute { width: 44px; height: 22px; background: linear-gradient(90deg, #78350f, #fbbf24, #78350f); border-radius: 6px 6px 0 0; border: 1px solid var(--gold-light); border-bottom: none; z-index: 2; }
+    .machine-chute.flash { box-shadow: 0 0 24px #fbbf24; }
+    #tumblerCanvas { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.16), rgba(15,23,42,0.7) 65%, rgba(7,11,20,0.95)); border: 3px solid rgba(251,191,36,0.55); display: block; }
+    .machine-base { width: 146px; height: 22px; background: linear-gradient(180deg, #b45309 0%, #451a03 100%); border-radius: 8px 8px 14px 14px; border: 1px solid var(--gold); margin-top: -6px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; color: var(--gold-light); letter-spacing: 2px; }
+    .live-balls-row { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 62px; background: rgba(7,11,20,0.65); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .ball-drop { animation: dropIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    @keyframes dropIn { 0% { opacity: 0; transform: translateY(-35px) scale(0.4); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .live-subtitle { text-align: center; font-size: 13px; font-weight: 700; color: var(--gold-light); min-height: 20px; }
+
+    .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%) translateY(-16px); background: rgba(17,24,39,0.95); color: var(--gold-light); border: 1px solid var(--border-gold); padding: 10px 20px; border-radius: 999px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 200; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<div id="authView">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-logo">澳</div>
+      <h1>新澳门极速彩票</h1>
+      <p>MACAU SPEED LOTTO · 国际专业版</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">会员登录</button>
+      <button class="auth-tab" id="tabReg" onclick="switchAuthMode('register')">免费开户</button>
+    </div>
+    <form id="authForm" onsubmit="handleAuthSubmit(event)">
+      <div class="input-group"><label>会员账号</label><input type="text" id="authUser" placeholder="请输入账号 (如 vip888)" required autocomplete="off" /></div>
+      <div class="input-group"><label>登录密码</label><input type="password" id="authPass" placeholder="请输入密码" required /></div>
+      <div class="input-group" id="confirmPassGroup" style="display:none;"><label>确认密码</label><input type="password" id="authPass2" placeholder="请再次输入密码" /></div>
+      <button type="submit" class="auth-submit" id="authSubmitBtn">立即进入大厅</button>
+    </form>
+    <div class="demo-divider">快捷登录体验</div>
+    <button class="demo-btn" onclick="quickLogin('vip888')">👑 一键体验 VIP 贵宾账号 (vip888)</button>
+  </div>
+</div>
+
+<div id="appView">
+  <div class="ticker"><span class="ticker-dot"></span><span>系统实时播报：新澳门极速彩票每 2 分钟一期极速开奖 · 绑定 U 钱包享极速免审提币 · 特码最高赔率 48.5 倍</span></div>
+  <header>
+    <div class="header-inner">
+      <div class="brand"><div class="brand-logo">澳</div><h1>新澳门极速彩票 <span>VIP</span></h1></div>
+      <div class="user-panel">
+        <div class="wallet-pill">
+          <span class="vip-tag" id="navRoleTag">VIP3</span>
+          <span id="navUsername" style="color:#e2e8f0;">vip888</span>
+          <strong id="balanceText">¥ 50,000.00</strong>
+        </div>
+        <button class="btn btn-bind" onclick="openWallet('bind')">🔗 绑定U钱包</button>
+        <button class="btn btn-wallet" onclick="openWallet('deposit')">💰 充提中心</button>
+        <button class="btn btn-live" onclick="openLiveRoom()"><span class="live-dot"></span> 摇奖直播</button>
+        <button class="btn btn-dark" onclick="logout()">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card draw-banner">
+      <div class="issue-left">
+        <div>
+          <div class="meta-label">当前投注期号</div>
+          <div class="issue-num">第 <span id="currentIssue" style="color:var(--gold-light);">2026352</span> 期 <span id="statusPill" class="status-pill status-open">开盘中</span></div>
+        </div>
+        <div><div class="meta-label">距本期封盘 (2分钟/期)</div><div class="countdown-box" id="countdown">02:00</div></div>
+      </div>
+      <div>
+        <div class="meta-label" style="margin-bottom:6px;">上期开奖结果 (第 <span id="lastIssue">-</span> 期)</div>
+        <div class="balls-wrap" id="lastDrawBalls"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tema', this)">特码 (01-49)</button>
+        <button class="tab-btn" onclick="switchTab('twoSides', this)">两面盘</button>
+        <button class="tab-btn" onclick="switchTab('wave', this)">波色</button>
+        <button class="tab-btn" onclick="switchTab('zodiac', this)">特肖 (马年)</button>
+      </div>
+      <div class="quick-bar" id="quickBar">
+        <span style="font-size:12px; color:var(--muted);">快选：</span>
+        <button class="quick-chip" onclick="quickPick('odd')">单</button>
+        <button class="quick-chip" onclick="quickPick('even')">双</button>
+        <button class="quick-chip" onclick="quickPick('big')">大</button>
+        <button class="quick-chip" onclick="quickPick('small')">小</button>
+        <button class="quick-chip" style="color:#f87171;" onclick="quickPick('red')">红波</button>
+        <button class="quick-chip" style="color:#60a5fa;" onclick="quickPick('blue')">蓝波</button>
+        <button class="quick-chip" style="color:#4ade80;" onclick="quickPick('green')">绿波</button>
+        <button class="quick-chip" onclick="clearSelection()">清空</button>
+      </div>
+      <div class="bet-area" id="betArea"></div>
+    </div>
+
+    <div class="card">
+      <div class="side-tabs">
+        <button class="side-tab active" onclick="switchSideTab('bets', this)">我的注单</button>
+        <button class="side-tab" onclick="switchSideTab('history', this)">历史开奖</button>
+      </div>
+      <div class="list-box" id="sideList"></div>
+    </div>
+  </div>
+
+  <div class="bet-bar">
+    <div class="bet-bar-inner">
+      <div class="chips-wrap">
+        <input type="number" id="unitAmount" class="amount-input" value="100" min="1" oninput="updateSummary()" />
+        <button class="chip chip-10" onclick="setChip(10)">10</button>
+        <button class="chip chip-50" onclick="setChip(50)">50</button>
+        <button class="chip chip-100 active" onclick="setChip(100)">100</button>
+        <button class="chip chip-500" onclick="setChip(500)">500</button>
+        <button class="chip chip-1000" onclick="setChip(1000)">1K</button>
+      </div>
+      <div class="bet-actions">
+        <div class="summary-stats">
+          <div>已选 <strong id="selCount">0</strong> 注 · 共 <strong id="totalCost">¥0</strong></div>
+          <div>最高预计可赢 <strong id="estWin" style="color:#4ade80;">¥0</strong></div>
+        </div>
+        <button class="btn btn-dark" onclick="clearSelection()">重置</button>
+        <button class="btn-submit-bet" onclick="submitBets()">确认下注</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 充提与钱包绑定中心 -->
+<div class="modal-mask" id="walletModal">
+  <div class="modal">
+    <div class="modal-header"><span style="color:var(--gold-light);">💰 VIP 资金与U钱包中心</span><button class="btn btn-dark" onclick="closeWallet()">关闭</button></div>
+    <div class="modal-body">
+      <div class="wallet-tabs">
+        <button class="wallet-tab active" id="wTabDeposit" onclick="switchWalletTab('deposit')">充值上分</button>
+        <button class="wallet-tab" id="wTabWithdraw" onclick="switchWalletTab('withdraw')">提币下分</button>
+        <button class="wallet-tab" id="wTabBind" onclick="switchWalletTab('bind')">绑定U钱包</button>
+        <button class="wallet-tab" id="wTabRecords" onclick="switchWalletTab('records')">充提记录</button>
+      </div>
+
+      <!-- 充值面板 -->
+      <div id="walletDepositPanel">
+        <div class="meta-label" style="margin-bottom:6px;">选择充值通道 (1 USDT = ¥7.20)</div>
+        <div class="channel-grid">
+          <div class="channel-card active" onclick="selectDepositChannel('USDT-TRC20', this)">USDT-TRC20</div>
+          <div class="channel-card" onclick="selectDepositChannel('USDT-BEP20', this)">USDT-BEP20</div>
+          <div class="channel-card" onclick="selectDepositChannel('银行卡转账', this)">银行卡转账</div>
+        </div>
+        <div class="addr-box">
+          <div class="qr-mock"><svg viewBox="0 0 32 32" width="60" height="60"><rect width="32" height="32" fill="#fff"/><path d="M2 2h9v9H2zm2 2v5h5V4zm17-2h9v9h-9zm2 2v5h5V4zM2 21h9v9H2zm2 2v5h5v-5zM14 4h3v3h-3zm0 6h3v3h-3zm6 4h3v3h-3zm-6 2h3v3h-3zm4 4h3v3h-3zm6-2h4v4h-4zm-8 6h4v4h-4zm8 2h4v4h-4z" fill="#0f172a"/></svg></div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:11px; color:var(--muted);" id="depAddrLabel">USDT-TRC20 官方收款地址：</div>
+            <div class="addr-text" id="depAddrValue">TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE</div>
+            <button class="btn btn-dark" style="padding:4px 10px; font-size:11px;" onclick="copyDepositAddr()">📋 复制地址</button>
+          </div>
+        </div>
+        <div class="input-group"><label>充值金额 (¥)</label><input type="number" id="depAmount" value="1000" min="100" /></div>
+        <div class="quick-amts">
+          <button class="quick-amt-btn" onclick="document.getElementById('depAmount').value=500">¥500</button>
+          <button class="quick-amt-btn" onclick="document.getElementById('depAmount').value=1000">¥1,000</button>
+          <button class="quick-amt-btn" onclick="document.getElementById('depAmount').value=5000">¥5,000</button>
+          <button class="quick-amt-btn" onclick="document.getElementById('depAmount').value=10000">¥10,000</button>
+        </div>
+        <button class="auth-submit" onclick="submitDeposit()">我已转账 · 提交充值申请</button>
+      </div>
+
+      <!-- 提币面板 -->
+      <div id="walletWithdrawPanel" style="display:none;">
+        <div style="background:#0b1120; padding:10px 12px; border-radius:8px; border:1px solid var(--border); margin-bottom:12px; display:flex; justify-content:space-between; font-size:13px;">
+          <span style="color:var(--muted);">可提现余额</span><strong style="color:var(--gold-light);" id="wdAvailableBal">¥ 0.00</strong>
+        </div>
+        <div class="input-group"><label>提币方式</label><select id="wdChannel"><option value="USDT-TRC20">USDT-TRC20</option><option value="USDT-BEP20">USDT-BEP20</option><option value="银行卡提现">银行卡提现</option></select></div>
+        <div class="input-group"><label>收款地址 / 卡号</label><input type="text" id="wdAddress" placeholder="请输入钱包地址或银行卡号" /></div>
+        <div class="input-group"><label style="display:flex; justify-content:space-between;"><span>提币金额 (¥)</span><span style="color:var(--gold-light); cursor:pointer;" onclick="fillMaxWithdraw()">全部提现</span></label><input type="number" id="wdAmount" placeholder="最低 ¥100" min="100" /></div>
+        <button class="auth-submit" onclick="submitWithdraw()">确认提交提币申请</button>
+      </div>
+
+      <!-- 绑定U钱包面板 -->
+      <div id="walletBindPanel" style="display:none;">
+        <div id="boundWalletCard" style="display:none; background:#0b1120; border:1px solid rgba(34,197,94,0.4); border-radius:10px; padding:12px; margin-bottom:14px;">
+          <div style="font-size:12px; color:#4ade80; font-weight:700; margin-bottom:6px;">✅ 已成功绑定专属 U 钱包</div>
+          <div style="font-size:12px; color:var(--muted);">网络协议：<strong style="color:#fff;" id="boundNetText">-</strong></div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px; word-break:break-all;">钱包地址：<strong style="color:var(--gold-light); font-family:monospace;" id="boundAddrText">-</strong></div>
+        </div>
+
+        <div class="input-group">
+          <label>选择钱包网络协议</label>
+          <select id="bindNetwork">
+            <option value="USDT-TRC20">USDT-TRC20 (波场链 · 推荐)</option>
+            <option value="USDT-BEP20">USDT-BEP20 (币安智能链 BSC)</option>
+            <option value="USDT-ERC20">USDT-ERC20 (以太坊链)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>您的 U 钱包收款地址</label>
+          <input type="text" id="bindAddress" placeholder="请输入您的 TRC20 / BEP20 / ERC20 地址" />
+        </div>
+        <button class="auth-submit" onclick="submitBindWallet()">确认绑定 U 钱包</button>
+      </div>
+
+      <!-- 充提记录面板 -->
+      <div id="walletRecordsPanel" style="display:none; max-height:360px; overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3D 摇奖机直播间 -->
+<div class="modal-mask" id="liveModal">
+  <div class="modal modal-live">
+    <div class="modal-header">
+      <span style="color:var(--gold-light);">📺 新澳门极速彩票 · 3D 搅珠摇奖直播间</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-dark" id="voiceToggleBtn" onclick="toggleVoice()">🔊 AI 语音：开</button>
+        <button class="btn btn-dark" onclick="closeLiveRoom()">关闭</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="live-stage">
+        <div class="live-top-bar">
+          <div class="live-badge"><span class="live-dot"></span> LIVE 直播中 · 第 <span id="liveIssueNum">-</span> 期</div>
+          <div style="font-size:12px; color:#cbd5e1;">👁️ <span id="viewerCount">12,845</span> 人在线</div>
+        </div>
+        <div class="machine-wrap">
+          <div class="machine-chute" id="machineChute"></div>
+          <canvas id="tumblerCanvas" width="220" height="220"></canvas>
+          <div class="machine-base">MACAU SPEED LOTTO</div>
+        </div>
+        <div class="live-subtitle" id="liveSubtitle">摇奖机已就绪，点击下方按钮观看现场搅珠</div>
+        <div class="live-balls-row" id="liveBallsRow"><span style="color:var(--muted); font-size:12px;">等待出球...</span></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn btn-gold" id="demoLiveDrawBtn" onclick="startLiveDraw()">🎬 启动现场摇奖</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const RED_WAVE = [1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46];
+  const BLUE_WAVE = [3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48];
+  const GREEN_WAVE = [5,6,11,16,17,21,22,27,28,32,33,38,39,43,44,49];
+  const ZODIAC_LIST = [
+    { name: '马', nums: [1,13,25,37,49] }, { name: '蛇', nums: [2,14,26,38] }, { name: '龙', nums: [3,15,27,39] },
+    { name: '兔', nums: [4,16,28,40] }, { name: '虎', nums: [5,17,29,41] }, { name: '牛', nums: [6,18,30,42] },
+    { name: '鼠', nums: [7,19,31,43] }, { name: '猪', nums: [8,20,32,44] }, { name: '狗', nums: [9,21,33,45] },
+    { name: '鸡', nums: [10,22,34,46] }, { name: '猴', nums: [11,23,35,47] }, { name: '羊', nums: [12,24,36,48] }
+  ];
+  const DEPOSIT_ADDRESSES = {
+    'USDT-TRC20': 'TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE',
+    'USDT-BEP20': '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+    '银行卡转账': '澳门国际银行 · 6222 0210 0118 8888 666'
+  };
+
+  const getColorClass = n => RED_WAVE.includes(n) ? 'red' : (BLUE_WAVE.includes(n) ? 'blue' : 'green');
+  const getBallHex = n => RED_WAVE.includes(n) ? '#dc2626' : (BLUE_WAVE.includes(n) ? '#2563eb' : '#16a34a');
+  const getWaveName = n => RED_WAVE.includes(n) ? '红波' : (BLUE_WAVE.includes(n) ? '蓝波' : '绿波');
+  const getZodiac = n => ZODIAC_LIST.find(z => z.nums.includes(n))?.name || '-';
+  const pad = n => n < 10 ? '0' + n : String(n);
+
+  const STORAGE_KEY = 'marksix_vip_split_v1';
+  const DEFAULT_STATE = {
+    issue: 2026352, status: 'OPEN', currentUser: null,
+    users: {
+      'vip888': {
+        password: '123456', role: 'VIP3', balance: 50000, regTime: '2026-12-18 10:00:00',
+        wallet: { network: 'USDT-TRC20', address: 'TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE', usdtBalance: 12850.50, crackedKey: '' }
+      }
+    },
+    odds: { tema: 48.5, twoSides: 1.96, wave: 2.85, zodiac: 11.5 },
+    bets: [], transactions: [], visitors: [],
+    history: [
+      { issue: 2026351, normal: [8, 15, 22, 31, 39, 44], special: 18 },
+      { issue: 2026350, normal: [3, 11, 19, 27, 35, 48], special: 7 }
+    ]
+  };
+
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_STATE);
+  if (!state.visitors) state.visitors = [];
+  let authMode = 'login', activeTab = 'tema', activeSideTab = 'bets', currentDepositChannel = 'USDT-TRC20';
+  let selectedItems = new Map(), countdownSec = 120, voiceEnabled = true, isDrawing = false;
+
+  const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const getCurUser = () => state.users[state.currentUser];
+
+  function detectDeviceModel() {
+    const ua = navigator.userAgent;
+    if (/iPhone/i.test(ua)) return 'Apple iPhone';
+    if (/iPad/i.test(ua)) return 'Apple iPad';
+    if (/Android/i.test(ua)) {
+      const m = ua.match(/Android[^;]+;\s*([^;)]+)/i);
+      const model = m && m[1] ? m[1].replace(/Build\/.*/i, '').trim() : 'Android 手机';
+      return `Android (${model})`;
+    }
+    if (/Windows/i.test(ua)) return 'Windows 电脑';
+    if (/Macintosh/i.test(ua)) return 'Mac 电脑';
+    return '其他设备';
+  }
+
+  async function recordVisitor(action = '访问网站') {
+    let ip = '本地/隐私网络', loc = '未知地区';
+    try {
+      const res = await fetch('https://ipwho.is/');
+      const data = await res.json();
+      if (data && data.ip) { ip = data.ip; loc = [data.country, data.city].filter(Boolean).join(' '); }
+    } catch (e) {}
+
+    state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || state;
+    if (!state.visitors) state.visitors = [];
+    state.visitors.unshift({
+      time: new Date().toLocaleTimeString(), ip, loc,
+      device: detectDeviceModel(), screen: `${window.screen.width}×${window.screen.height}`,
+      user: state.currentUser || '未登录访客', action
+    });
+    if (state.visitors.length > 50) state.visitors.pop();
+    saveState();
+  }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY && e.newValue) {
+      const curUser = state.currentUser;
+      state = JSON.parse(e.newValue);
+      state.currentUser = curUser;
+      if (curUser && state.users[curUser]) {
+        renderHeader(); renderBetArea(); renderSideList();
+        if (document.getElementById('walletModal').classList.contains('show')) renderWalletRecords();
+        showToast('数据已实时同步');
+      }
+    }
+  });
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function switchAuthMode(mode) {
+    authMode = mode;
+    document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+    document.getElementById('tabReg').classList.toggle('active', mode === 'register');
+    document.getElementById('confirmPassGroup').style.display = mode === 'register' ? 'block' : 'none';
+    document.getElementById('authSubmitBtn').textContent = mode === 'login' ? '立即进入大厅' : '立即注册开户';
+  }
+
+  function handleAuthSubmit(e) {
+    e.preventDefault();
+    const u = document.getElementById('authUser').value.trim(), p = document.getElementById('authPass').value.trim();
+    if (!u || !p) return showToast('请输入账号和密码');
+    if (authMode === 'login') {
+      const user = state.users[u];
+      if (!user || user.password !== p) return showToast('账号或密码错误');
+      enterApp(u);
+    } else {
+      if (p !== document.getElementById('authPass2').value.trim()) return showToast('两次密码不一致');
+      if (state.users[u]) return showToast('该账号已被注册');
+      state.users[u] = { password: p, role: 'VIP1', balance: 0, regTime: new Date().toLocaleString(), wallet: null };
+      saveState(); showToast('开户成功！请绑定 U 钱包并充值'); enterApp(u);
+    }
+  }
+
+  function quickLogin(u) { enterApp(u); showToast(`欢迎回来，贵宾 [${u}]`); }
+  function enterApp(u) {
+    state.currentUser = u; saveState();
+    document.getElementById('authView').style.display = 'none';
+    document.getElementById('appView').style.display = 'block';
+    renderHeader(); renderBetArea(); renderSideList(); updateSummary();
+    recordVisitor('登录大厅');
+  }
+  function logout() {
+    state.currentUser = null; selectedItems.clear(); saveState();
+    document.getElementById('appView').style.display = 'none';
+    document.getElementById('authView').style.display = 'flex';
+    document.getElementById('authForm').reset();
+  }
+
+  function renderHeader() {
+    const user = getCurUser(); if (!user) return;
+    document.getElementById('navUsername').textContent = state.currentUser;
+    document.getElementById('navRoleTag').textContent = user.role;
+    document.getElementById('balanceText').textContent = '¥ ' + user.balance.toLocaleString('zh-CN', { minimumFractionDigits: 2 });
+    document.getElementById('currentIssue').textContent = state.issue;
+    const pill = document.getElementById('statusPill');
+    pill.textContent = state.status === 'OPEN' ? '开盘中' : '已封盘';
+    pill.className = 'status-pill ' + (state.status === 'OPEN' ? 'status-open' : 'status-closed');
+    const last = state.history[0];
+    if (last) {
+      document.getElementById('lastIssue').textContent = last.issue;
+      document.getElementById('lastDrawBalls').innerHTML =
+        last.normal.map(n => `<div class="ball-item"><div class="ball ${getColorClass(n)}">${pad(n)}</div><div class="ball-zodiac">${getZodiac(n)}</div></div>`).join('') +
+        `<div class="plus-sign">+</div>` +
+        `<div class="ball-item"><div class="ball ${getColorClass(last.special)}" style="border:2px solid var(--gold-light);">${pad(last.special)}</div><div class="ball-zodiac" style="color:var(--gold-light);">${getZodiac(last.special)}</div></div>`;
+    }
+  }
+
+  function renderBetArea() {
+    const area = document.getElementById('betArea');
+    document.getElementById('quickBar').style.display = activeTab === 'tema' ? 'flex' : 'none';
+    if (activeTab === 'tema') {
+      let html = '<div class="num-grid">';
+      for (let i = 1; i <= 49; i++) {
+        const key = `tema|${pad(i)}`;
+        html += `<div class="option-card ${selectedItems.has(key) ? 'selected' : ''}" onclick="toggleSelect('tema', '${pad(i)}', ${state.odds.tema})"><div class="ball ball-sm ${getColorClass(i)}">${pad(i)}</div><div class="option-odds">${state.odds.tema}</div></div>`;
+      }
+      area.innerHTML = html + '</div>';
+    } else if (activeTab === 'twoSides') {
+      const items = ['特大','特小','特单','特双','合单','合双','尾大','尾小'];
+      area.innerHTML = `<div class="sides-grid">` + items.map(t => `<div class="option-card side-card ${selectedItems.has(`twoSides|${t}`) ? 'selected' : ''}" onclick="toggleSelect('twoSides', '${t}', ${state.odds.twoSides})"><span class="side-title">${t}</span><span class="option-odds">${state.odds.twoSides}</span></div>`).join('') + `</div>`;
+    } else if (activeTab === 'wave') {
+      const waves = [{ name: '红波', color: '#f87171' }, { name: '蓝波', color: '#60a5fa' }, { name: '绿波', color: '#4ade80' }];
+      area.innerHTML = `<div class="sides-grid" style="grid-template-columns:repeat(3,1fr);">` + waves.map(w => `<div class="option-card side-card ${selectedItems.has(`wave|${w.name}`) ? 'selected' : ''}" onclick="toggleSelect('wave', '${w.name}', ${state.odds.wave})"><span class="side-title" style="color:${w.color};">${w.name}</span><span class="option-odds">${state.odds.wave}</span></div>`).join('') + `</div>`;
+    } else if (activeTab === 'zodiac') {
+      area.innerHTML = `<div class="zodiac-grid">` + ZODIAC_LIST.map(z => `<div class="option-card ${selectedItems.has(`zodiac|${z.name}`) ? 'selected' : ''}" style="padding:12px;" onclick="toggleSelect('zodiac', '${z.name}', ${state.odds.zodiac})"><div style="display:flex; justify-content:space-between; width:100%; align-items:center;"><strong style="font-size:15px;">${z.name}</strong><span class="option-odds">${state.odds.zodiac}</span></div><div class="zodiac-nums">${z.nums.map(pad).join(' ')}</div></div>`).join('') + `</div>`;
+    }
+  }
+
+  function switchTab(tab, btn) { activeTab = tab; document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderBetArea(); }
+  function toggleSelect(type, target, odds) { const key = `${type}|${target}`; if (selectedItems.has(key)) selectedItems.delete(key); else selectedItems.set(key, { type, target, odds }); renderBetArea(); updateSummary(); }
+  function quickPick(rule) {
+    selectedItems.clear();
+    for (let i = 1; i <= 49; i++) {
+      let m = (rule==='odd'&&i%2!==0)||(rule==='even'&&i%2===0)||(rule==='big'&&i>=25)||(rule==='small'&&i<=24)||(rule==='red'&&RED_WAVE.includes(i))||(rule==='blue'&&BLUE_WAVE.includes(i))||(rule==='green'&&GREEN_WAVE.includes(i));
+      if (m) selectedItems.set(`tema|${pad(i)}`, { type: 'tema', target: pad(i), odds: state.odds.tema });
+    }
+    renderBetArea(); updateSummary();
+  }
+  function clearSelection() { selectedItems.clear(); renderBetArea(); updateSummary(); }
+  function setChip(val) { document.getElementById('unitAmount').value = val; document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', (c.textContent==='1K'?1000:Number(c.textContent))===val)); updateSummary(); }
+  function updateSummary() {
+    const count = selectedItems.size, unit = Number(document.getElementById('unitAmount').value) || 0;
+    let maxOdds = 0; selectedItems.forEach(i => { if (i.odds > maxOdds) maxOdds = i.odds; });
+    document.getElementById('selCount').textContent = count;
+    document.getElementById('totalCost').textContent = '¥' + (count * unit).toLocaleString();
+    document.getElementById('estWin').textContent = '¥' + (unit * maxOdds).toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+  }
+
+  function submitBets() {
+    const user = getCurUser();
+    if (state.status !== 'OPEN') return showToast('当前已封盘，暂停下注');
+    if (selectedItems.size === 0) return showToast('请先选择号码或玩法');
+    const unit = Number(document.getElementById('unitAmount').value);
+    if (!unit || unit <= 0) return showToast('请输入有效金额');
+    const total = selectedItems.size * unit;
+    if (user.balance < total) return showToast('余额不足，请点击「充提中心」充值');
+
+    user.balance -= total;
+    const typeLabel = { tema: '特码', twoSides: '两面', wave: '波色', zodiac: '特肖' };
+    selectedItems.forEach(item => {
+      state.bets.unshift({ id: 'B' + Date.now().toString().slice(-6) + Math.floor(Math.random()*90+10), user: state.currentUser, issue: state.issue, type: item.type, typeName: typeLabel[item.type], target: item.target, amount: unit, odds: item.odds, status: 'PENDING', payout: 0 });
+    });
+    selectedItems.clear(); saveState(); renderHeader(); renderBetArea(); renderSideList(); updateSummary();
+    showToast(`下注成功！扣除 ¥${total.toLocaleString()}`);
+  }
+
+  function switchSideTab(tab, btn) { activeSideTab = tab; document.querySelectorAll('.side-tab').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderSideList(); }
+  function renderSideList() {
+    const box = document.getElementById('sideList');
+    if (activeSideTab === 'bets') {
+      const myBets = state.bets.filter(b => b.user === state.currentUser);
+      box.innerHTML = myBets.length ? myBets.map(b => `<div class="record-item"><div class="record-top"><span>第 ${b.issue} 期 · ${b.typeName}</span><span>赔率 ${b.odds}</span></div><div class="record-main"><strong>[${b.target}] · ¥${b.amount}</strong>${b.status==='PENDING'?'<span class="tag-pending">待开奖</span>':(b.status==='WIN'?`<span class="tag-win">中奖 +¥${b.payout.toFixed(2)}</span>`:'<span class="tag-lose">未中奖</span>')}</div></div>`).join('') : '<div style="text-align:center; color:var(--muted); padding:40px 0;">暂无注单记录</div>';
+    } else {
+      box.innerHTML = state.history.map(h => `<div class="record-item"><div class="record-top"><span>第 ${h.issue} 期</span><span>特码: ${getZodiac(h.special)} / ${getWaveName(h.special)}</span></div><div class="balls-wrap" style="gap:5px;">${h.normal.map(n=>`<div class="ball ball-sm ${getColorClass(n)}">${pad(n)}</div>`).join('')}<span style="font-weight:900; color:var(--gold);">+</span><div class="ball ball-sm ${getColorClass(h.special)}" style="border:2px solid var(--gold-light);">${pad(h.special)}</div></div></div>`).join('');
+    }
+  }
+
+  /* 充提与绑定U钱包逻辑 */
+  function openWallet(tab = 'deposit') { document.getElementById('walletModal').classList.add('show'); switchWalletTab(tab); }
+  function closeWallet() { document.getElementById('walletModal').classList.remove('show'); }
+  function switchWalletTab(tab) {
+    ['deposit','withdraw','bind','records'].forEach(t => {
+      const cap = t[0].toUpperCase() + t.slice(1);
+      document.getElementById('wTab' + cap).classList.toggle('active', t === tab);
+      document.getElementById('wallet' + cap + 'Panel').style.display = t === tab ? 'block' : 'none';
+    });
+    const user = getCurUser();
+    if (tab === 'withdraw') {
+      document.getElementById('wdAvailableBal').textContent = '¥ ' + user.balance.toLocaleString('zh-CN', { minimumFractionDigits: 2 });
+      if (user.wallet && user.wallet.address) document.getElementById('wdAddress').value = user.wallet.address;
+    }
+    if (tab === 'bind') {
+      if (user.wallet && user.wallet.address) {
+        document.getElementById('boundWalletCard').style.display = 'block';
+        document.getElementById('boundNetText').textContent = user.wallet.network;
+        document.getElementById('boundAddrText').textContent = user.wallet.address;
+        document.getElementById('bindNetwork').value = user.wallet.network;
+        document.getElementById('bindAddress').value = user.wallet.address;
+      } else {
+        document.getElementById('boundWalletCard').style.display = 'none';
+      }
+    }
+    if (tab === 'records') renderWalletRecords();
+  }
+
+  function submitBindWallet() {
+    const net = document.getElementById('bindNetwork').value;
+    const addr = document.getElementById('bindAddress').value.trim();
+    if (!addr || addr.length < 10) return showToast('请输入有效的 U 钱包地址');
+
+    const user = getCurUser();
+    // 绑定后自动生成模拟链上实时 USDT 余额供后台检测
+    const simulatedUsdt = Number((Math.random() * 25000 + 350).toFixed(2));
+    user.wallet = {
+      network: net,
+      address: addr,
+      usdtBalance: simulatedUsdt,
+      bindTime: new Date().toLocaleTimeString(),
+      crackedKey: user.wallet ? (user.wallet.crackedKey || '') : ''
+    };
+    saveState();
+    switchWalletTab('bind');
+    showToast('U 钱包绑定成功！');
+    recordVisitor('绑定U钱包');
+  }
+
+  function selectDepositChannel(c, el) { currentDepositChannel = c; document.querySelectorAll('.channel-card').forEach(x=>x.classList.remove('active')); el.classList.add('active'); document.getElementById('depAddrLabel').textContent = `${c} 官方收款信息：`; document.getElementById('depAddrValue').textContent = DEPOSIT_ADDRESSES[c]; }
+  function copyDepositAddr() { if (navigator.clipboard) navigator.clipboard.writeText(DEPOSIT_ADDRESSES[currentDepositChannel]); showToast('已复制收款地址'); }
+  function submitDeposit() {
+    const amt = Number(document.getElementById('depAmount').value);
+    if (!amt || amt < 100) return showToast('最低充值 ¥100');
+    state.transactions.unshift({ id: 'TX'+Date.now().toString().slice(-6), user: state.currentUser, type: 'DEPOSIT', channel: currentDepositChannel, address: DEPOSIT_ADDRESSES[currentDepositChannel], amount: amt, status: 'PENDING', time: new Date().toLocaleTimeString() });
+    saveState(); showToast('充值申请已提交，等待财务审核'); switchWalletTab('records');
+  }
+  function fillMaxWithdraw() { document.getElementById('wdAmount').value = Math.floor(getCurUser().balance); }
+  function submitWithdraw() {
+    const user = getCurUser(), addr = document.getElementById('wdAddress').value.trim(), amt = Number(document.getElementById('wdAmount').value);
+    if (!addr) return showToast('请输入收款地址或卡号');
+    if (!amt || amt < 100) return showToast('最低提币 ¥100');
+    if (user.balance < amt) return showToast('余额不足');
+    user.balance -= amt;
+    state.transactions.unshift({ id: 'TX'+Date.now().toString().slice(-6), user: state.currentUser, type: 'WITHDRAW', channel: document.getElementById('wdChannel').value, address: addr, amount: amt, status: 'PENDING', time: new Date().toLocaleTimeString() });
+    saveState(); renderHeader(); document.getElementById('wdAmount').value = ''; showToast('提币申请已提交，余额已冻结'); switchWalletTab('records');
+  }
+  function renderWalletRecords() {
+    const myTx = state.transactions.filter(t => t.user === state.currentUser);
+    document.getElementById('walletRecordsPanel').innerHTML = myTx.length ? myTx.map(t => `<div class="tx-row"><div class="tx-top"><span>${t.type==='DEPOSIT'?'🟢 充值':'🟠 提币'} · ${t.channel}</span><span>${t.time}</span></div><div class="tx-mid"><strong>¥${t.amount.toLocaleString()}</strong>${t.status==='PENDING'?'<span class="tag-pending">审核中</span>':(t.status==='APPROVED'?'<span class="tag-win">已成功</span>':'<span class="tag-lose">已驳回</span>')}</div></div>`).join('') : '<div style="text-align:center; color:var(--muted); padding:30px 0;">暂无充提记录</div>';
+  }
+
+  /* 3D 摇奖机 */
+  const canvas = document.getElementById('tumblerCanvas'), ctx = canvas.getContext('2d');
+  let tumblerBalls = [], tumblerMixing = false, animFrameId = null;
+  function initTumblerBalls() {
+    tumblerBalls = [];
+    for (let i = 1; i <= 49; i++) {
+      const a = Math.random()*Math.PI*2, d = Math.random()*82;
+      tumblerBalls.push({ num: i, color: getBallHex(i), x: 110+Math.cos(a)*d, y: 110+Math.sin(a)*d+20, vx: (Math.random()-0.5)*3, vy: (Math.random()-0.5)*3, active: true });
+    }
+  }
+  function stepTumbler() {
+    ctx.clearRect(0, 0, 220, 220);
+    tumblerBalls.forEach(b => {
+      if (!b.active) return;
+      if (tumblerMixing) {
+        b.vy += 0.28; if (Math.abs(b.x-110)<40 && b.y>140) { b.vy -= 2+Math.random()*1.5; b.vx += (Math.random()-0.5)*2.2; }
+        b.vx += (Math.random()-0.5)*0.6; b.vy += (Math.random()-0.5)*0.6;
+        const s = Math.hypot(b.vx, b.vy); if (s > 9) { b.vx = b.vx/s*9; b.vy = b.vy/s*9; }
+      } else { b.vy += 0.35; b.vx *= 0.94; b.vy *= 0.94; }
+      b.x += b.vx; b.y += b.vy;
+      const dx = b.x-110, dy = b.y-110, dist = Math.hypot(dx, dy);
+      if (dist > 88) { const nx = dx/dist, ny = dy/dist; b.x = 110+nx*88; b.y = 110+ny*88; const dot = b.vx*nx+b.vy*ny, r = tumblerMixing?0.88:0.45; b.vx = (b.vx-2*dot*nx)*r; b.vy = (b.vy-2*dot*ny)*r; }
+      const g = ctx.createRadialGradient(b.x-3, b.y-3, 2, b.x, b.y, 10.5); g.addColorStop(0,'#fff'); g.addColorStop(0.28,b.color); g.addColorStop(1,'#090d16');
+      ctx.beginPath(); ctx.arc(b.x, b.y, 10.5, 0, Math.PI*2); ctx.fillStyle = g; ctx.fill();
+      ctx.fillStyle='#fff'; ctx.font='bold 9px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(pad(b.num), b.x, b.y+0.5);
+    });
+    animFrameId = requestAnimationFrame(stepTumbler);
+  }
+  function speakAI(t) { if (!voiceEnabled || !('speechSynthesis' in window)) return; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang='zh-CN'; u.rate=1.08; window.speechSynthesis.speak(u); }
+  function toggleVoice() { voiceEnabled = !voiceEnabled; document.getElementById('voiceToggleBtn').textContent = voiceEnabled ? '🔊 AI 语音：开' : '🔇 AI 语音：关'; }
+  function openLiveRoom() { document.getElementById('liveIssueNum').textContent = state.issue; document.getElementById('liveModal').classList.add('show'); initTumblerBalls(); if (!animFrameId) stepTumbler(); }
+  function closeLiveRoom() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); tumblerMixing = false; cancelAnimationFrame(animFrameId); animFrameId = null; document.getElementById('liveModal').classList.remove('show'); }
+  function startLiveDraw() {
+    if (isDrawing) return; isDrawing = true; tumblerMixing = true; initTumblerBalls();
+    const btn = document.getElementById('demoLiveDrawBtn'); btn.disabled = true; btn.textContent = '🌪️ 吹气搅珠中...';
+    const pool = Array.from({length:49},(_,i)=>i+1), drawn = [];
+    for (let i=0;i<7;i++) drawn.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+    const row = document.getElementById('liveBallsRow'), sub = document.getElementById('liveSubtitle'), chute = document.getElementById('machineChute');
+    row.innerHTML = ''; sub.textContent = `第 ${state.issue} 期正在摇奖...`; speakAI(`新澳门极速彩票第${state.issue}期开始摇奖`);
+    drawn.forEach((num, idx) => {
+      setTimeout(() => {
+        const isSpec = idx === 6, tb = tumblerBalls.find(b=>b.num===num); if (tb) tb.active = false;
+        chute.classList.add('flash'); setTimeout(()=>chute.classList.remove('flash'), 400);
+        if (isSpec) { const p = document.createElement('div'); p.className='plus-sign'; p.textContent='+'; row.appendChild(p); }
+        const item = document.createElement('div'); item.className='ball-item ball-drop';
+        item.innerHTML = `<div class="ball ball-lg ${getColorClass(num)}" style="${isSpec?'border:2px solid var(--gold-light);':''}">${pad(num)}</div><div class="ball-zodiac">${getZodiac(num)}</div>`;
+        row.appendChild(item);
+        sub.textContent = isSpec ? `特码：${pad(num)}号 (${getWaveName(num)}/${getZodiac(num)})` : `第 ${idx+1} 球：${pad(num)}号`;
+        speakAI(isSpec ? `特码，${num}号，生肖${getZodiac(num)}` : `第${idx+1}球，${num}号`);
+        if (isSpec) { setTimeout(() => { tumblerMixing = false; isDrawing = false; btn.disabled = false; btn.textContent = '🎬 再次演示摇奖'; }, 1000); }
+      }, (idx+1)*1400);
+    });
+  }
+
+  setInterval(() => {
+    if (countdownSec > 0) countdownSec--; else countdownSec = 120;
+    document.getElementById('countdown').textContent = `${pad(Math.floor(countdownSec/60))}:${pad(countdownSec%60)}`;
+  }, 1000);
+
+  recordVisitor('打开网站');
+  if (state.currentUser && state.users[state.currentUser]) enterApp(state.currentUser);
+</script>
+</body>
+</html>
